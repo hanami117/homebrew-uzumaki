@@ -1,6 +1,6 @@
 cask "uzumaki" do
-  version "0.4.5"
-  sha256 "78a7d41e9181e9279352140f72c8207ec43076f76495b199471e8236f3a0eb8c"
+  version "0.4.6"
+  sha256 "7cbbb5219df841a89409fa9f0ef16325af6ebe3aefef7646efac0e804775c8f9"
 
   url "https://github.com/hanami117/uzumaki/releases/download/v#{version}/Uzumaki-#{version}.dmg"
   name "Uzumaki"
