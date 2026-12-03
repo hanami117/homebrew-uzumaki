@@ -1,20 +1,31 @@
 cask "uzumaki" do
-  version "0.4.7"
-  sha256 "b43c44d696287971e411930dd8adacaef8bd6d7c278e00aea44fd6da0f824c44"
+  version "0.4.8"
+  sha256 arm:   "a9b4e66a2f743532c4b557205eaaca8d25d9513e039921191ff1177e2c2e51d4",
+         intel: "16f10065a092eb4d16e8508aec43b2769520755d60df9376b9fe800a3e65b23a"
 
-  url "https://github.com/hanami117/uzumaki/releases/download/v#{version}/Uzumaki-#{version}.dmg"
+  # One DMG per architecture (Intel Macs since 0.4.8): Uzumaki-<release>.dmg on Apple silicon,
+  # Uzumaki-<release>-x86_64.dmg on Intel.
+  arch arm: "", intel: "-x86_64"
+  # Build 1: tag v0.1.0, Uzumaki-0.1.0.dmg. Build 2 and up: tag v0.1.0-2, Uzumaki-0.1.0-2.dmg.
+  url "https://github.com/hanami117/uzumaki/releases/download/v#{version.csv.second ? "#{version.csv.first}-#{version.csv.second}" : version}/Uzumaki-#{version.csv.second ? "#{version.csv.first}-#{version.csv.second}" : version}#{arch}.dmg"
   name "Uzumaki"
   desc "Native desktop client for Apple Music"
   homepage "https://getuzumaki.app/"
 
+  # Tags are v<version> or v<version>-<build>; the build becomes Homebrew's ",<build>".
   livecheck do
     url :url
-    strategy :github_latest
+    regex(/^v?(\d+(?:\.\d+)+)(?:-(\d+))?$/i)
+    strategy :github_latest do |json, regex|
+      match = json["tag_name"]&.match(regex)
+      next if match.blank?
+
+      match[2] ? "#{match[1]},#{match[2]}" : match[1]
+    end
   end
 
-  # The app's update notice only points to the package manager; it never replaces itself.
+  # The app's own update notice only points here; it never replaces itself.
   auto_updates false
-  depends_on arch: :arm64
   depends_on macos: :ventura
 
   app "Uzumaki.app"
@@ -22,7 +33,11 @@ cask "uzumaki" do
 
   uninstall quit: "io.github.hanami117.uzumaki"
 
-  # Not removable here: the sign-in's Keychain item ("Safe Storage"), which Keychain Access can delete.
+  # Settings and hooks live in ~/.config/uzumaki on macOS too; caches in ~/.cache/uzumaki; state
+  # (update check, uzu) in ~/.local/state/uzumaki; playlist pictures in ~/.local/share/uzumaki; the
+  # Apple Music sign-in (Electron's profile) in ~/Library/Application Support/uzumaki/bridge; the
+  # log in ~/Library/Logs/Uzumaki. Not removable here: the login's Keychain item (Electron's
+  # "Safe Storage"), which Keychain Access can delete.
   zap trash: [
     "~/.cache/uzumaki",
     "~/.config/uzumaki",
@@ -35,7 +50,7 @@ cask "uzumaki" do
   ]
 
   caveats <<~EOS
-    Uzumaki is not notarized, so macOS refuses the first launch. Open
+    Uzumaki is not notarized. On first launch macOS refuses it: open
       System Settings → Privacy & Security
     and click "Open Anyway". Or run:
       xattr -dr com.apple.quarantine #{appdir}/Uzumaki.app
