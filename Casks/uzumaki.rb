@@ -1,7 +1,7 @@
 cask "uzumaki" do
-  version "0.4.8"
-  sha256 arm:   "a9b4e66a2f743532c4b557205eaaca8d25d9513e039921191ff1177e2c2e51d4",
-         intel: "16f10065a092eb4d16e8508aec43b2769520755d60df9376b9fe800a3e65b23a"
+  version "0.5.0"
+  sha256 arm:   "ac329a450353928663923666ae7bbaff8c2153736a4a2a04160248122073d7b1",
+         intel: "dadcf015cea872b604a070e44d0edb4be9bbb332bbb0a4fe01feba7ded8e865d"
 
   # One DMG per architecture (Intel Macs since 0.4.8): Uzumaki-<release>.dmg on Apple silicon,
   # Uzumaki-<release>-x86_64.dmg on Intel.
